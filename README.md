@@ -7,8 +7,8 @@ Build a conference proceedings volume as a single PDF. The builder typesets the 
 The generated volume contains:
 
 1. A cover page with conference information.
-2. Organizing and Program Committees listings.
-3. A table of contents with paper titles, authors, and starting page numbers.
+2. Organizing Committee and Program Committee listings.
+3. A Table of Contents with paper titles, authors, and starting page numbers.
 4. The source papers in filename order, with optional printed page numbers.
 
 PDF bookmarks and clickable Table of Contents entries are included when enabled in the configuration. Committee data is read from a configured local file.
@@ -78,7 +78,7 @@ Use the exact PDF filename. Separate multiple authors with semicolons, and quote
 
 ## Configuration
 
-This repository provides and example of [`config.yaml`](config.yaml) configuration YAML file. Edit it or provide another file with `-c`.
+This repository provides an example [`config.yaml`](config.yaml) configuration file. Edit it or provide another file with `-c`.
 
 The configuration file has the settings described below. All relative paths in the configuration are resolved relative to that YAML file.
 
