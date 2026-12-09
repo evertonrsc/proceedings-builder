@@ -59,16 +59,19 @@ _ACCENTS = {
     "\u02db": "\u0328",
 }
 
+# Precomputed accent characters for regex patterns (avoid re-escaping)
+_ACCENTS_CHARS = "".join(_ACCENTS)
+
 # Regular expression to find spacing accents followed by a letter, 
 # allowing for optional whitespace in between
 _ACCENT_RE = re.compile(
-    "([" + re.escape("".join(_ACCENTS)) + r"])\s?([A-Za-z\u0131\u0237])"
+    f"([{re.escape(_ACCENTS_CHARS)}])\s?([A-Za-z\u0131\u0237])"
 )
 
 # Regular expression to find spacing accents AFTER a letter, 
 # allowing for optional whitespace in between
 _ACCENT_RE_AFTER = re.compile(
-    r"([A-Za-z\u0131\u0237])\s?([" + re.escape("".join(_ACCENTS)) + "])"
+    f"([A-Za-z\u0131\u0237])\s?([{re.escape(_ACCENTS_CHARS)}])"
 )
 
 # Mapping of common ligature characters to their ASCII equivalents, 
