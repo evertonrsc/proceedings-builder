@@ -1,23 +1,134 @@
-# Proceedings builder
+# Proceedings Builder
 
-1. `pip install -r requirements.txt`
+Build a conference proceedings volume as a single PDF. The builder typesets the
+front matter, then combines it with the original paper PDFs.
 
-# if error: externally-managed-environment
-1.1 `python3 -m venv venv`
-1.2 `source venv/bin/activate`
-1.3 `python3 -m pip install -r requirements.txt`
+The generated volume contains:
 
-2. Put author PDFs in `papers/` (order = filename order, e.g. 001_*.pdf).
+1. A cover page with conference information.
+2. Organizing and Program Committees listings.
+3. A table of contents with paper titles, authors, and starting page numbers.
+4. The source papers in filename order, with optional printed page numbers.
 
-3. Edit `config.yaml` (cover info, committees URL, font).
+PDF bookmarks and clickable Table of Contents entries are included when enabled in the configuration. Committee data is read from a configured local file.
 
-4. `python build_proceedings.py --report` -> check extracted titles/authors; fix any
-   flagged ones in `overrides.csv` (`filename,title,authors` with authors split by `;`).
+## Prerequisites
 
-5. `python build_proceedings.py` -> `proceedings.pdf` (cover, committees, TOC, papers; with bookmarks).
-Committees: scraped by heading text (configurable regexes or CSS selectors); a good scrape refreshes
-`committees_cache.yaml`, which is the fallback if the site is down. `--no-scrape` forces the cache;
-`committees.manual_file` bypasses scraping.
+- Python 3.9 or newer.
+- A TeX distribution with the engine selected in the [`config.yaml`](config.yaml) file. The supplied configuration uses `pdflatex`.
+- Read access to the configured paper and committee files, plus write access to the output file and LaTeX work directory.
 
-Times New Roman: install it or point `font.font_dir` at its TTFs; otherwise a metric-compatible
-clone (Liberation Serif / TeX Gyre Termes) is used with a warning (`allow_fallback: false` forbids that).
+Python packages are listed in [`requirements.txt`](requirements.txt). No network access is required to build the proceedings.
+
+## Installation
+
+From the project directory, create and activate a virtual environment, then install the dependencies:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+python3 -m pip install -r requirements.txt
+```
+
+On Windows PowerShell, activate the environment with:
+
+```bash
+venv\Scripts\Activate.ps1
+```
+
+## Prepare the input files
+
+### Paper PDFs
+
+Place the paper PDFs in the directory configured by `papers.dir` in the [`config.yaml`](config.yaml) file. Matching files are sorted by filename, case-insensitively; use filename prefixes if a specific paper order is required.
+
+### Committee YAML
+
+This repository provides an example of a committee YAML file, set in `committees.local_file` in the [`config.yaml`](config.yaml) file. Paths are resolved relative to the directory containing the selected configuration file.
+
+The file must map each displayed committee title to a list of member names. For example
+
+```yaml
+Organizing Committee:
+  - "Member One, University"
+  - "Member Two, Institute"
+Program Committee:
+  - "Member Three, University"
+```
+
+Names are displayed as written, so include affiliations in the file if they should appear in the proceedings.
+
+### Optional metadata overrides
+
+Run the report command to review extracted paper titles and authors:
+
+```bash
+python3 build_proceedings.py --report
+```
+
+To correct an entry, add a row to the CSV configured by `papers.overrides_csv`:
+
+```csv
+filename,title,authors
+paper-01.pdf,Corrected paper title,Author One;Author Two
+```
+
+Use the exact PDF filename. Separate multiple authors with semicolons, and quote CSV fields that contain commas.
+
+## Configuration
+
+This repository provides and example of [`config.yaml`](config.yaml) configuration YAML file. Edit it or provide another file with `-c`.
+
+The configuration file has the settings described below. All relative paths in the configuration are resolved relative to that YAML file.
+
+| Setting | Purpose |
+| :------ | :------ |
+| `conference` | Cover text, optional logo, organization, sponsors, and ISBN. |
+| `engine` | LaTeX engine: `pdflatex`, `xelatex`, or `lualatex`. |
+| `font` | Font family, optional local font files, and fallback choices for XeLaTeX/LuaLaTeX. The supplied `pdflatex` configuration uses `mathptmx` instead. |
+| `paper_size` | Page size, such as `a4paper` or `letterpaper`. |
+| `committees.page_title` | Heading printed above the committee listings. |
+| `committees.local_file` | Local YAML file containing committee member lists. |
+| `papers.dir`, `papers.glob` | Directory and filename pattern used to find source PDFs. |
+| `papers.overrides_csv` | Optional CSV for correcting extracted titles or authors. |
+| `papers.toc_title` | Heading printed on the table-of-contents pages. |
+| `papers.first_page_number` | Printed page number assigned to the first paper page. |
+| `page_numbers` | Enable and position printed page numbers on paper pages. |
+| `output.file` | Destination for the final proceedings PDF. It must already exist before running the builder. |
+| `output.workdir` | Directory for LaTeX source and intermediate files. Prefer a local, non-synced directory. |
+| `output.bookmarks` | Enable PDF bookmarks. |
+
+## Run the builder
+
+Activate the virtual environment, then run the commands below from the project directory.
+
+Review the extracted paper metadata before building:
+
+```bash
+python3 build_proceedings.py --report
+```
+
+Build the PDF volume of the proceedings:
+
+```bash
+python3 build_proceedings.py
+```
+
+Use a different configuration file if desired:
+
+```bash
+python3 build_proceedings.py -c path/to/config.yaml
+```
+
+The final PDF is written to `output.file`; the command prints its path and the page counts when the build completes. Do not redirect standard output to the PDF path; rather, redirect logs to a separate `.log` file if desired.
+
+## Troubleshooting
+
+- **No PDFs found:** Check `papers.dir` and `papers.glob` in the selected configuration.
+- **LaTeX engine not found:** Install the configured engine and verify that it is available on `PATH` (for example, run `pdflatex --version`).
+- **LaTeX timeout or slow build:** Set `output.workdir` to a local directory outside cloud-synced storage.
+- **Font unavailable:** With XeLaTeX or LuaLaTeX, install the configured font or set `font.font_dir` to a directory containing the configured font files. Allowed fallback fonts are used when available. With `pdflatex`, the `font` settings are ignored.
+
+## AI assistance and responsibility
+
+The proceedings builder code was produced with the assistance of Claude (Sonnet 5.5 model) and GitHub Copilot generative AI-based tools, under the direction, review, and validation of the project owner. The project owner remains fully responsible for the resulting artifacts and their content and has reviewed and tested them. Nevertheless, errors or potential inconsistencies may still exist.

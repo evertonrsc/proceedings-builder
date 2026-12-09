@@ -1,0 +1,6 @@
+
+build/
+venv/
+overrides.csv
+*.pdf
+.DS_Store

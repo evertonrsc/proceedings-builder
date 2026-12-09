@@ -1,0 +1,47 @@
+# Conference information (cover page)
+conference:
+  acronym: "WDES 2016"
+  name: "X Workshop em Desenvolvimento Distribuído de Software, Ecossistemas de Software e Sistemas de Sistemas"  # LaTeX special characters must be escaped
+  subtitle: "Anais"
+  location: "Maringá, Brasil"         # LaTeX special characters must be escaped
+  dates: "21 de setembro de 2026"     # LaTeX dashes allowed
+  organization: ""
+  sponsors: ""
+  # logo: "logo.pdf"                 # optional image placed on the cover
+  isbn: ""                           # optional, printed at the bottom of the cover
+
+# LaTeX engine: xelatex | lualatex (true Times New Roman via font.*) | pdflatex (mathptmx Times clone; font.* ignored)
+engine: pdflatex
+
+# Typography (pages 1-3 and the TOC continuation)
+font:
+  family: "Times New Roman"          # must be installed, or found in font_dir
+  font_dir: ""                       # e.g. "./fonts" containing times.ttf, timesbd.ttf, timesi.ttf, timesbi.ttf
+  files: {regular: "times.ttf", bold: "timesbd.ttf", italic: "timesi.ttf", bolditalic: "timesbi.ttf"}
+  allow_fallback: true               # if false, abort when Times New Roman is missing
+  fallbacks: ["Liberation Serif", "TeX Gyre Termes"]  # metric-compatible clones
+  size_pt: 11
+paper_size: a4paper                  # a4paper | letterpaper
+
+# Committee listings
+committees:
+  page_title: "Comitês"             # title printed on the committees page
+  local_file: "committees.yaml"     # YAML file containing the committee members
+
+# Papers
+papers:
+  dir: "../WDES Proceedings/2016/"  # directory containing the PDF files
+  glob: "*.pdf"                     # sorted by filename
+  overrides_csv: "overrides.csv"    # filename,title,authors (authors separated by ';')
+  toc_title: "Sumário"              # title of the table of contents
+  first_page_number: 1              # number given to the first page of the first paper
+
+page_numbers:
+  enabled: true   # display page numbers
+  size_pt: 10     # font size of page numbers
+  bottom_mm: 12   # distance from bottom of page to baseline of page number
+
+output:
+  file: "../WDES Proceedings/wdes2016-proceedings.pdf"
+  workdir: "/tmp/wdes-proceedings-build"  # keep LaTeX intermediates off OneDrive
+  bookmarks: true           # enable PDF bookmarks (requires pdflatex or xelatex)
