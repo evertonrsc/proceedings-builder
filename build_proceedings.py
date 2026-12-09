@@ -65,6 +65,12 @@ _ACCENT_RE = re.compile(
     "([" + re.escape("".join(_ACCENTS)) + r"])\s?([A-Za-z\u0131\u0237])"
 )
 
+# Regular expression to find spacing accents AFTER a letter, 
+# allowing for optional whitespace in between
+_ACCENT_RE_AFTER = re.compile(
+    r"([A-Za-z\u0131\u0237])\s?([" + re.escape("".join(_ACCENTS)) + "])"
+)
+
 # Mapping of common ligature characters to their ASCII equivalents, 
 # for PDF text normalization
 _LIGATURES = {
@@ -93,7 +99,7 @@ def tex(text: str) -> str:
     return "".join(LATEX_SPECIALS.get(char, char) for char in text)
 
 
-def fix_accents(text):
+def fix_accents(text: str) -> str:
     """Normalize accent and ligature artifacts extracted from PDF text.
 
     Args:
@@ -105,10 +111,26 @@ def fix_accents(text):
         base = match.group(2).replace("\u0131", "i").replace("\u0237", "j")
         return base + _ACCENTS[match.group(1)]
 
+    def replace_accent_after(match):
+        letter = match.group(1)
+        accent = match.group(2)
+        return letter + _ACCENTS[accent]
+
+    # Handle spacing accents BEFORE letters (e.g., ´e for é)
     text = _ACCENT_RE.sub(replace_accent, text)
+    
+    # Handle spacing accents AFTER letters (e.g., c¸ for ç)
+    text = _ACCENT_RE_AFTER.sub(replace_accent_after, text)
+    
     for ligature, replacement in _LIGATURES.items():
         text = text.replace(ligature, replacement)
-    return unicodedata.normalize("NFC", text)
+    
+    # First normalize to NFD to decompose any precomposed characters,
+    # then back to NFC to properly combine spacing accents with their 
+    # base characters
+    text = unicodedata.normalize("NFD", text)
+    text = unicodedata.normalize("NFC", text)
+    return text
 
 
 def load_config(path):
