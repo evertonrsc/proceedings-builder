@@ -65,13 +65,13 @@ _ACCENTS_CHARS = "".join(_ACCENTS)
 # Regular expression to find spacing accents followed by a letter, 
 # allowing for optional whitespace in between
 _ACCENT_RE = re.compile(
-    f"([{re.escape(_ACCENTS_CHARS)}])\s?([A-Za-z\u0131\u0237])"
+    rf"([{re.escape(_ACCENTS_CHARS)}])\s?([A-Za-z\u0131\u0237])"
 )
 
 # Regular expression to find spacing accents AFTER a letter, 
 # allowing for optional whitespace in between
 _ACCENT_RE_AFTER = re.compile(
-    f"([A-Za-z\u0131\u0237])\s?([{re.escape(_ACCENTS_CHARS)}])"
+    rf"([A-Za-z\u0131\u0237])\s?([{re.escape(_ACCENTS_CHARS)}])"
 )
 
 # Mapping of common ligature characters to their ASCII equivalents, 
