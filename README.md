@@ -1,7 +1,8 @@
 # Proceedings Builder
 
-Build a conference proceedings volume as a single PDF. The builder typesets the
-front matter, then combines it with the original paper PDFs.
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+
+Build a conference proceedings volume as a single PDF. The builder typesets the front matter, then combines it with the original paper PDFs.
 
 The generated volume contains:
 
